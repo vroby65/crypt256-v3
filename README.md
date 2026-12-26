@@ -1,5 +1,8 @@
 # Crypt256 v3
 
+> Ramo italiano concluso e conservato come archivio. Lo sviluppo prosegue in
+> inglese sul ramo `main`. Il tag `italiano-final` identifica questa versione.
+
 Cifrario additivo a flusso sperimentale, CLI locale in Go.
 **Non utilizzare per dati importanti o sensibili: non è un algoritmo
 crittografico standard né sottoposto ad audit.** Per impieghi reali preferire
