@@ -67,7 +67,7 @@ func TestStreamBoundaries(t *testing.T) {
 }
 
 func TestFiles(t *testing.T) {
-	p := []byte("password di prova")
+	p := []byte("test password")
 	for _, size := range []int{0, 1, 15, 16, 17, BufferSize + 37, 2*1024*1024 + 1} {
 		dir := t.TempDir()
 		path := filepath.Join(dir, "test.bin")

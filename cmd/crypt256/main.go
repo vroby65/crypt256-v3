@@ -10,7 +10,7 @@ import (
 )
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "Crypt256 v3 (sperimentale)\nUso: crypt256 encrypt FILE | crypt256 decrypt FILE\nIl file viene sostituito dopo il successo. Mantieni un backup.")
+	fmt.Fprintln(os.Stderr, "Crypt256 0.9 (experimental; file format v3)\nUsage: crypt256 encrypt FILE | crypt256 decrypt FILE\nThe file is replaced after successful processing. Keep a backup.")
 }
 
 func password(prompt string) ([]byte, error) {
@@ -26,7 +26,7 @@ func run(args []string) int {
 		return 0
 	}
 	if len(args) == 1 && args[0] == "--version" {
-		fmt.Println("Crypt256 v3.0.0 (sperimentale)")
+		fmt.Println("Crypt256 0.9 (experimental; file format v3)")
 		return 0
 	}
 	if len(args) != 2 || (args[0] != "encrypt" && args[0] != "decrypt") {
@@ -34,28 +34,28 @@ func run(args []string) int {
 		return 2
 	}
 	if !term.IsTerminal(int(os.Stdin.Fd())) {
-		fmt.Fprintln(os.Stderr, "È richiesto un terminale interattivo per la password.")
+		fmt.Fprintln(os.Stderr, "An interactive terminal is required for password entry.")
 		return 2
 	}
 	p, err := password("Password: ")
 	defer clear(p)
 	if err != nil || len(p) == 0 {
-		fmt.Fprintln(os.Stderr, "Password non valida o lettura interrotta.")
+		fmt.Fprintln(os.Stderr, "Invalid password or input interrupted.")
 		return 1
 	}
 	if args[0] == "encrypt" {
-		again, err := password("Ripeti password: ")
+		again, err := password("Repeat password: ")
 		defer clear(again)
 		if err != nil || !bytes.Equal(p, again) {
-			fmt.Fprintln(os.Stderr, "Le password non coincidono.")
+			fmt.Fprintln(os.Stderr, "Passwords do not match.")
 			return 1
 		}
 	}
 	if err := crypt256.TransformFile(args[1], p, args[0] == "decrypt"); err != nil {
-		fmt.Fprintln(os.Stderr, "Errore:", err)
+		fmt.Fprintln(os.Stderr, "Error:", err)
 		return 1
 	}
-	fmt.Println("Operazione completata.")
+	fmt.Println("Operation completed.")
 	return 0
 }
 

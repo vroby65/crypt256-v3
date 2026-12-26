@@ -1,18 +1,20 @@
 # Crypt256 v3
 
-> Ramo italiano concluso e conservato come archivio. Lo sviluppo prosegue in
-> inglese sul ramo `main`. Il tag `italiano-final` identifica questa versione.
+Experimental additive stream cipher with a local Go CLI. Software release: **0.9**;
+encrypted file format: **v3**.
 
-Cifrario additivo a flusso sperimentale, CLI locale in Go.
-**Non utilizzare per dati importanti o sensibili: non è un algoritmo
-crittografico standard né sottoposto ad audit.** Per impieghi reali preferire
-una soluzione a cifratura autenticata standard, ad esempio XChaCha20-Poly1305.
+**Do not use for important or sensitive data: this is neither a standard
+cryptographic algorithm nor an audited one.** For real-world use, prefer a
+standard authenticated encryption solution such as XChaCha20-Poly1305.
 
-## Installazione su Linux Mint / Debian
+Development and documentation continue in English on `main`. The `italiano`
+branch is a frozen historical archive, also marked by the `italiano-final` tag.
 
-Serve Go 1.22 o successivo (consigliata una versione supportata e aggiornata).
-Il download iniziale dei moduli Go richiede accesso a Internet; l'eseguibile
-non utilizza la rete.
+## Installation on Linux Mint / Debian
+
+Go 1.22 or later is required (a currently supported, up-to-date version is
+recommended). The initial Go module download requires Internet access; the
+executable does not use the network.
 
 ```sh
 go mod download
@@ -22,59 +24,63 @@ mkdir -p ~/.local/bin
 install -m 755 crypt256-cli ~/.local/bin/crypt256
 ```
 
-Aggiungere ~/.local/bin al PATH se non presente. Nel pacchetto è incluso anche
-un eseguibile Linux amd64 già compilato, in bin/crypt256. Può essere eseguito
-direttamente dalla directory del progetto; se necessario:
+Add `~/.local/bin` to your PATH if it is not already present. A prebuilt Linux
+amd64 executable is also included at `bin/crypt256`. You can run it directly
+from the project directory; if necessary:
+
 ```sh
 chmod +x bin/crypt256
 ./bin/crypt256 --version
+sha256sum -c SHA256SUMS
 ```
 
-## Utilizzo
+Download the Linux amd64 package from the
+[0.9 release](https://github.com/vroby65/crypt256-v3/releases/tag/v0.9).
+
+## Usage
 
 ```sh
-crypt256 encrypt documento.pdf
-crypt256 decrypt documento.pdf
+crypt256 encrypt document.pdf
+crypt256 decrypt document.pdf
 ```
 
-La password è richiesta senza eco (e due volte in cifratura). Non può essere
-inserita come argomento, variabile d'ambiente o pipe: serve un terminale.
-L'operazione sostituisce il file sullo stesso percorso, senza cambiare nome.
-Mantenere una copia di backup separata. In caso di password errata, formato
-non valido o HMAC errato, il file cifrato viene lasciato invariato.
+The password is requested without echo (and twice when encrypting). It cannot
+be supplied as an argument, environment variable, or pipe: a terminal is required.
+The operation replaces the file at the same path without changing its name.
+Keep a separate backup. If the password is incorrect, the format is invalid,
+or HMAC verification fails, the encrypted file is left unchanged.
 
-Il file cresce di 72 byte. Le versioni PHP v1/v2 non sono compatibili.
-La firma iniziale impedisce di cifrare nuovamente file che iniziano
-con il magic di v3 (anche se non sono realmente cifrati).
+The file grows by 72 bytes. PHP v1/v2 versions are incompatible.
+The initial signature prevents re-encrypting files that start with the v3 magic
+bytes, even if they are not actually encrypted.
 
-## Implementazione
+## Implementation
 
-- SHA-256 concatenato: 16 byte di flusso per hash, stato da 32 byte.
-- Cifratura additiva modulo 256 e decifratura sottrattiva modulo 256.
-- Nonce pubblico casuale di 32 byte, nuovo per ogni cifratura.
-- Derivazione Argon2id: 64 MiB, 3 passaggi, parallelismo 1.
-- Chiavi indipendenti per inizializzazione del flusso e autenticazione HMAC.
-- HMAC-SHA256 finale su intestazione e dati cifrati.
-- Elaborazione progressiva in buffer da 64 KiB, oltre alla memoria Argon2id.
-- File temporaneo privato nella stessa directory, sincronizzato e rinominato
-  solo dopo il completamento. Su Linux il rename è atomico sullo stesso
-  filesystem; non è promessa la resistenza a guasti di alimentazione
-  (la directory non viene sincronizzata).
-- Rifiuto dei link simbolici e dei file non regolari. I file risultanti
-  hanno permessi 0600 su Linux; nome, proprietario del nuovo inode, timestamp,
-  ACL, xattr, hard link e altri metadati non vengono preservati.
-- Richiede accesso esclusivo al file e a una directory affidabile; non
-  protegge da cambiamenti concorrenti malevoli ai percorsi.
-- In decifratura la copia temporanea contiene testo in chiaro non ancora
-  autenticato, accessibile solo al proprietario; non viene pubblicata
-  fino alla verifica HMAC. Un arresto improvviso può lasciare temporanei.
-  La cancellazione non equivale a cancellazione sicura (SSD, snapshot, backup).
-- Non garantisce l'azzeramento di tutte le copie delle chiavi in RAM.
-- Un attacco offline a password deboli rimane possibile.
-- Osservare 16 byte del keystream espone metà dello stato interno; questo
-  non dimostra una sicurezza di 128 bit.
+- Chained SHA-256: 16 bytes of stream per hash, with a 32-byte state.
+- Additive encryption modulo 256 and subtractive decryption modulo 256.
+- Random public 32-byte nonce, generated afresh for every encryption.
+- Argon2id derivation: 64 MiB, 3 passes, parallelism 1.
+- Independent keys for stream initialization and HMAC authentication.
+- Final HMAC-SHA256 over the header and encrypted data.
+- Streaming processing with 64 KiB buffers, in addition to Argon2id memory.
+- A private temporary file in the same directory, synchronized and renamed only
+  after completion. On Linux, renaming is atomic within the same filesystem;
+  resilience to power failures is not guaranteed (the directory is not synced).
+- Symbolic links and non-regular files are rejected. Resulting files have Linux
+  permissions 0600; name, new inode ownership, timestamps, ACLs, extended
+  attributes, hard links, and other metadata are not preserved.
+- Requires exclusive access to the file and a trusted directory; does not protect
+  against malicious concurrent changes to paths.
+- During decryption, the temporary copy contains unauthenticated plaintext,
+  accessible only to its owner; it is not published until HMAC verification
+  succeeds. A sudden termination may leave temporary files behind. Deletion
+  is not secure erasure (SSDs, snapshots, backups).
+- Does not guarantee that all copies of keys in RAM are zeroed.
+- Offline attacks against weak passwords remain possible.
+- Observing 16 bytes of keystream exposes half the internal state; this does
+  not establish 128-bit security.
 
-## Sviluppo e verifica
+## Development and verification
 
 ```sh
 go test -v ./...
@@ -82,10 +88,12 @@ go vet ./...
 go test -run '^$' -bench BenchmarkStream
 ```
 
-Il test di interoperabilità usa testdata/vector.json, prodotto
-indipendentemente tramite Python e libsodium (la stessa famiglia di librerie
-usata da PHP Sodium). Il generatore Python è incluso per riprodurlo;
-non è una dipendenza del programma Go.
+The interoperability test uses `testdata/vector.json`, independently generated
+with Python and libsodium (the same library family used by PHP Sodium). The
+Python generator is included for reproducibility; it is not a dependency of the
+Go program.
 
-Vedi FORMAT.md per il protocollo esatto, inclusi i parametri PHP.
-La futura implementazione PHP deve superare il medesimo vettore.
+See [FORMAT.md](FORMAT.md) for the exact protocol, including PHP parameters.
+A future PHP implementation must pass the same test vector.
+
+For project maintenance instructions, read [agent.md](agent.md).

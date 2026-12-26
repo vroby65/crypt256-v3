@@ -24,8 +24,8 @@ const (
 	BufferSize = 64 * 1024
 )
 
-var ErrAuthentication = errors.New("password errata o file cifrato alterato")
-var ErrFormat = errors.New("formato Crypt256 v3 non valido")
+var ErrAuthentication = errors.New("incorrect password or encrypted file has been modified")
+var ErrFormat = errors.New("invalid Crypt256 v3 format")
 
 func mac(key, msg []byte) []byte {
 	h := hmac.New(sha256.New, key)
@@ -72,7 +72,7 @@ func writeAll(w io.Writer, p []byte) error {
 
 func encrypt(w io.Writer, r io.Reader, password []byte, nonce []byte) error {
 	if len(nonce) != NonceSize || len(password) == 0 {
-		return errors.New("nonce o password non validi")
+		return errors.New("invalid nonce or password")
 	}
 	state, key := derive(password, nonce)
 	defer clear(key)
@@ -112,7 +112,7 @@ func decrypt(w io.Writer, r io.Reader, size int64, password []byte) error {
 		return ErrFormat
 	}
 	if len(password) == 0 {
-		return errors.New("password vuota")
+		return errors.New("empty password")
 	}
 	header := make([]byte, HeaderSize)
 	if _, err := io.ReadFull(r, header); err != nil {
@@ -155,7 +155,7 @@ func decrypt(w io.Writer, r io.Reader, size int64, password []byte) error {
 	}
 	var extra [1]byte
 	if n, err := io.ReadFull(r, extra[:]); n != 0 || err != io.EOF {
-		return errors.New("dimensione del file cambiata durante la lettura")
+		return errors.New("file size changed while reading")
 	}
 	return nil
 }
@@ -165,14 +165,14 @@ func decrypt(w io.Writer, r io.Reader, size int64, password []byte) error {
 // or process should rename it. Staging files and results use mode 0600.
 func TransformFile(path string, password []byte, decoding bool) error {
 	if len(password) == 0 {
-		return errors.New("password vuota")
+		return errors.New("empty password")
 	}
 	info, err := os.Lstat(path)
 	if err != nil {
 		return err
 	}
 	if !info.Mode().IsRegular() {
-		return errors.New("serve un file regolare, non un link")
+		return errors.New("a regular file is required, not a link")
 	}
 	in, err := os.Open(path)
 	if err != nil {
@@ -184,7 +184,7 @@ func TransformFile(path string, password []byte, decoding bool) error {
 		return err
 	}
 	if !os.SameFile(info, opened) {
-		return errors.New("file cambiato prima della lettura")
+		return errors.New("file changed before reading")
 	}
 	// Avoid accidentally encrypting an already encrypted v3 file.
 	if !decoding {
@@ -194,7 +194,7 @@ func TransformFile(path string, password []byte, decoding bool) error {
 			return err
 		}
 		if n == len(Magic) && string(prefix[:]) == Magic {
-			return errors.New("il file sembra già cifrato con Crypt256 v3")
+			return errors.New("file appears to be already encrypted with Crypt256 v3")
 		}
 		if _, err = in.Seek(0, io.SeekStart); err != nil {
 			return err
@@ -229,7 +229,7 @@ func TransformFile(path string, password []byte, decoding bool) error {
 	}
 	if !os.SameFile(opened, current) || opened.Size() != current.Size() ||
 		!opened.ModTime().Equal(current.ModTime()) {
-		return fmt.Errorf("file modificato durante l'elaborazione")
+		return fmt.Errorf("file modified during processing")
 	}
 	if err = in.Close(); err != nil {
 		return err
