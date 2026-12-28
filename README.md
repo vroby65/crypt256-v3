@@ -1,6 +1,6 @@
 # Crypt256 v3
 
-Experimental additive stream cipher with a local Go CLI. Software release: **0.9**;
+Experimental additive stream cipher with a local Go CLI. Software release: **0.9.1**;
 encrypted file format: **v3**.
 
 **Do not use for important or sensitive data: this is neither a standard
@@ -12,7 +12,7 @@ branch is a frozen historical archive, also marked by the `italiano-final` tag.
 
 ## Installation on Linux Mint / Debian
 
-Go 1.22 or later is required (a currently supported, up-to-date version is
+Go 1.25 or later is required (a currently supported, up-to-date version is
 recommended). The initial Go module download requires Internet access; the
 executable does not use the network.
 
@@ -35,7 +35,7 @@ sha256sum -c SHA256SUMS
 ```
 
 Download the Linux amd64 package from the
-[0.9 release](https://github.com/vroby65/crypt256-v3/releases/tag/v0.9).
+[0.9.1 release](https://github.com/vroby65/crypt256-v3/releases/tag/v0.9.1).
 
 ## Usage
 

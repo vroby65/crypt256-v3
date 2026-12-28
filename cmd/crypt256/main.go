@@ -10,7 +10,7 @@ import (
 )
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "Crypt256 0.9 (experimental; file format v3)\nUsage: crypt256 encrypt FILE | crypt256 decrypt FILE\nThe file is replaced after successful processing. Keep a backup.")
+	fmt.Fprintln(os.Stderr, "Crypt256 0.9.1 (experimental; file format v3)\nUsage: crypt256 encrypt FILE | crypt256 decrypt FILE\nThe file is replaced after successful processing. Keep a backup.")
 }
 
 func password(prompt string) ([]byte, error) {
@@ -26,7 +26,7 @@ func run(args []string) int {
 		return 0
 	}
 	if len(args) == 1 && args[0] == "--version" {
-		fmt.Println("Crypt256 0.9 (experimental; file format v3)")
+		fmt.Println("Crypt256 0.9.1 (experimental; file format v3)")
 		return 0
 	}
 	if len(args) != 2 || (args[0] != "encrypt" && args[0] != "decrypt") {

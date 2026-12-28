@@ -3,7 +3,7 @@
 ## Purpose and scope
 
 Crypt256 is an experimental Go command-line file encryption tool. Linux is the
-documented runtime; Go 1.22 or later is required. Keep user-facing text,
+documented runtime; Go 1.25 or later is required. Keep user-facing text,
 documentation, and new comments in English. The historical `italiano` branch is
 archived: make ongoing changes on `main` and do not update the Italian branch.
 

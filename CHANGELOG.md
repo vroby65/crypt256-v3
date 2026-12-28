@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1 — 2026-12-28
+
+- Update `golang.org/x/crypto` to v0.55.0 and compatible terminal/system dependencies.
+- Require Go 1.25 or later to use patched dependencies.
+- Resolve the reported SSH advisories at module level; Crypt256 does not import SSH.
+- Rebuild the Linux amd64 executable. The encrypted file format and interoperability vector remain unchanged.
+
 ## 0.9 — 2026-12-26
 
 - Translate the CLI, library errors, README, and binary format specification into English.

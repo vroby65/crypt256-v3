@@ -16,7 +16,7 @@ func TestEnglishCLI(t *testing.T) {
 	}{
 		{"help", []string{"--help"}, 0, "Usage: crypt256 encrypt FILE | crypt256 decrypt FILE"},
 		{"short help", []string{"-h"}, 0, "Keep a backup."},
-		{"version", []string{"--version"}, 0, "Crypt256 0.9 (experimental; file format v3)\n"},
+		{"version", []string{"--version"}, 0, "Crypt256 0.9.1 (experimental; file format v3)\n"},
 		{"invalid arguments", nil, 2, "Usage:"},
 		{"terminal required", []string{"encrypt", "unused"}, 2, "An interactive terminal is required for password entry.\n"},
 	} {
